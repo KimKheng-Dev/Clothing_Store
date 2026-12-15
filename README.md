@@ -1,88 +1,125 @@
-# Clothing Store - Full Stack Application
+# Clothing Store
 
-A complete E-commerce solution featuring a React frontend, Node.js/Express backend, and MySQL database.
+A full stack clothing storefront with a React client, Express API, and MySQL data store. The project demonstrates a product catalog, customer registration and login, cart and favorites state, and an admin product management flow.
 
-## 🛠 Prerequisites
+## Technology
 
-Before running the project, ensure you have the following installed:
-- [Node.js](https://nodejs.org/) (v18 or higher)
-- [MySQL Server](https://dev.mysql.com/downloads/mysql/)
-- [Git](https://git-scm.com/)
+- **Frontend:** React 19, JavaScript, Vite, React Router, Tailwind CSS 4, Keen Slider, React Toastify
+- **Backend:** Node.js (ES modules), Express 5, REST-style JSON endpoints
+- **Database:** MySQL with Sequelize ORM and `mysql2`
+- **Authentication:** JWT bearer tokens; bcrypt password hashing
+- **Development:** npm, Nodemon, ESLint
 
----
+## Architecture
 
-## 🚀 Quick Start Instructions
+The frontend in `Frontend/` provides the storefront and calls the API. React Context providers in `Frontend/src/context/` hold cart and favorites state. The backend in `clothing-backend/` exposes routes and controllers, checks JWTs for protected operations, and uses Sequelize models and associations to access MySQL. SQL schema and sample data scripts are in `MySQL/`.
 
-### 1. Database Setup
-1. Open your MySQL terminal or GUI (like MySQL Workbench).
-2. Execute the SQL scripts located in the `/MySQL` folder in the following order:
-   - `1_Tables_(DDL).sql`
-   - `4_Inserts.sql`
-   - `3_RBAC.sql` (Optional)
+```
+Browser (React / Vite)
+        | HTTP JSON requests
+        v
+Express API (auth, products, checkout)
+        | Sequelize
+        v
+MySQL (products, variants, customers, employees, orders)
+```
 
-### 2. Backend Configuration
-1. Navigate to the backend folder:
-   ```bash
-   cd clothing-backend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file in `clothing-backend/` with the following content:
-   ```env
-   PORT=5000
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=your_mysql_password
-   DB_NAME=Clothing_Store_DB
-   JWT_SECRET=your_jwt_secret_key
-   ```
-4. Start the backend server:
-   ```bash
-   npm run dev
-   ```
+## Features
 
-### 3. Frontend Configuration
-1. Open a new terminal and navigate to the frontend folder:
-   ```bash
-   cd Frontend
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Create a `.env` file in `Frontend/` with the following content:
-   ```env
-   VITE_API_URL=http://localhost:5000/api
-   ```
-4. Start the frontend application:
-   ```bash
-   npm run dev
-   ```
-5. Open your browser and go to: `http://localhost:5173`
+- Browse the catalog, view product details, and see a top-five ranking based on order-item quantities.
+- Register and sign in as a customer; sign-in issues a JWT. Passwords are hashed with bcrypt.
+- Keep cart and favorites in shared React Context state.
+- Admin product list, create, edit, and delete operations protected by an admin-role JWT check.
+- Checkout endpoint requires a valid JWT.
 
----
+**Current implementation note:** checkout is a demo stub. It logs the submitted items and payment method and returns a generated mock order ID; it does not save an order or decrement inventory. Admin users and orders screens are placeholders.
 
-## 🔐 Login Credentials
+## Requirements
 
-You can use the following accounts to test the application features:
+- Node.js 18 or newer and npm
+- MySQL Server
+- Git (optional, for cloning)
 
-### Admin Account (Full Access)
-- **Email:** `rock@store.com`
-- **Password:** `admin`
-- **Features:** Manage products, view dashboards, track inventory.
+## Run locally
 
-### Customer Account
-- **Email:** `alice.johnson@gmail.com`
-- **Password:** `user`
-- **Features:** Browse products, add to cart, wishlist, and checkout.
+### 1. Create and seed the database
 
----
+Create the `Clothing_Store_DB` database in MySQL, then run these scripts from the repository root using MySQL Workbench or the MySQL CLI, in order:
 
-## 📁 Key Features
-- **Responsive Storefront**: Optimized for all devices using Tailwind CSS.
-- **Product Management**: Full CRUD operations for Admin users.
-- **Dynamic Cart & Wishlist**: Real-time updates using React Context.
-- **Secure Auth**: JWT-based session management and Bcrypt password encryption.
-- **Relational Database**: Structured MySQL schema with Sequelize ORM.
+1. `MySQL/1_Tables_(DDL).sql`
+2. `MySQL/4_Inserts.sql`
+
+The RBAC script is optional and defines MySQL database roles/users; the application itself uses JWT roles for API authorization. Review the script before running it because it creates database users and grants privileges.
+
+### 2. Configure and start the API
+
+```powershell
+cd clothing-backend
+npm install
+```
+
+Create `clothing-backend/.env`:
+
+```env
+PORT=5000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=Clothing_Store_DB
+JWT_SECRET=replace_with_a_long_random_secret
+```
+
+Start the server:
+
+```powershell
+npm run dev
+```
+
+The API connects to MySQL before listening on `http://localhost:5000`.
+
+### 3. Configure and start the frontend
+
+In a second terminal:
+
+```powershell
+cd Frontend
+npm install
+```
+
+Create `Frontend/.env`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Start Vite and open the URL it prints (normally `http://localhost:5173`):
+
+```powershell
+npm run dev
+```
+
+## Demo accounts
+
+The SQL seed data is intended to provide demo accounts. The previously documented credentials are:
+
+- Admin: `rock@store.com` / `admin`
+- Customer: `alice.johnson@gmail.com` / `user`
+
+Verify these against your local seed data before recording or sharing; credentials can differ if the database was seeded or changed separately.
+
+## Project map
+
+```text
+Frontend/src/pages/          Storefront, account, cart, and admin pages
+Frontend/src/components/     Shared layout, navigation, checkout UI
+Frontend/src/context/        Cart and favorites providers
+clothing-backend/routes/     API route definitions
+clothing-backend/controllers/ Request handling and data operations
+clothing-backend/models/     Sequelize models and relationships
+clothing-backend/middleware/ JWT and admin authorization
+MySQL/                       Schema, seed, query, and RBAC scripts
+```
+
+## Known setup detail
+
+The backend uses `sequelize.sync()` at startup. The SQL scripts are the documented way to create and seed the demo database; keep model definitions and SQL schema aligned when changing the data model.
