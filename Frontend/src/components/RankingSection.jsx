@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 
 export default function RankingSection() {
@@ -7,39 +7,34 @@ export default function RankingSection() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch products
+  // Fetch best sellers, again whenever the category changes
   useEffect(() => {
+    const controller = new AbortController();
+    const query = active === "All" ? "" : `?category=${encodeURIComponent(active)}`;
     setIsLoading(true);
     setError(null);
-    fetch(`${import.meta.env.VITE_API_URL}/products`)
+    fetch(`${import.meta.env.VITE_API_URL}/ranking${query}`, { signal: controller.signal })
       .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch products");
+        if (!res.ok) throw new Error("Failed to fetch ranking");
         return res.json();
       })
       .then((data) => {
-        console.log("API Response:", data);
         setProducts(data);
+        setIsLoading(false);
       })
       .catch((err) => {
-        console.error("Failed to fetch products:", err);
+        if (err.name === "AbortError") return; // a newer category was selected
+        console.error("Failed to fetch ranking:", err);
         setError("Failed to load products. Please try again later.");
-      })
-      .finally(() => setIsLoading(false));
-  }, []);
+        setIsLoading(false);
+      });
+    return () => controller.abort();
+  }, [active]);
 
   // Handle filter change
   const handleFilter = useCallback((category) => {
     setActive(category);
   }, []);
-
-  // Compute filtered products
-  const filteredProducts = useMemo(() => {
-    if (!products) return [];
-    let result = active === "All" ? products : products.filter((p) => p.category === active);
-    // Sort by product_id (newest) for ranking
-    result = result.sort((a, b) => (b.product_id || 0) - (a.product_id || 0));
-    return result.slice(0, 5);
-  }, [products, active]);
 
   return (
     <section className="px-4 sm:px-8 md:px-16 lg:px-24 py-12 bg-gray-100 font-['Noto_Sans_JP',sans-serif]">
@@ -98,12 +93,12 @@ export default function RankingSection() {
                 ></path>
               </svg>
             </div>
-          ) : filteredProducts.length === 0 ? (
+          ) : products.length === 0 ? (
             <p className="col-span-full text-center text-gray-500 text-lg font-medium animate-fade-in">
               No products found.
             </p>
           ) : (
-            filteredProducts.map((product) => (
+            products.map((product) => (
               <Link
                 to={`/product/${product.product_id}`}
                 key={product.product_id}

@@ -104,7 +104,7 @@ export default function ProductDetail() {
       <div className="min-h-screen bg-gray-100 flex flex-col justify-center items-center p-6 font-['Noto_Sans_JP',sans-serif]">
         <p className="text-red-600 text-lg font-medium animate-fade-in">{error}</p>
         <Link
-          to="/products"
+          to="/AllProducts"
           className="mt-4 px-6 py-2 text-sm font-medium text-teal-700 bg-teal-50 rounded-lg hover:bg-teal-100 transition-all duration-200"
           aria-label="Back to shop"
         >
@@ -119,7 +119,7 @@ export default function ProductDetail() {
       <div className="min-h-screen bg-gray-100 flex flex-col justify-center items-center p-6 font-['Noto_Sans_JP',sans-serif]">
         <p className="text-gray-500 text-lg font-medium animate-fade-in">Product not found</p>
         <Link
-          to="/products"
+          to="/AllProducts"
           className="mt-4 px-6 py-2 text-sm font-medium text-teal-700 bg-teal-50 rounded-lg hover:bg-teal-100 transition-all duration-200"
           aria-label="Back to shop"
         >
@@ -281,7 +281,7 @@ export default function ProductDetail() {
 
           {/* Back to Shop */}
           <Link
-            to="/products"
+            to="/AllProducts"
             className="inline-block px-6 py-2 text-sm font-medium text-teal-700 bg-teal-50 rounded-lg hover:bg-teal-100 transition-all duration-200"
             aria-label="Back to shop"
           >

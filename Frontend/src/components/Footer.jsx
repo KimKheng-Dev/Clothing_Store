@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 export default function Footer() {
   const socialLinks = [
     {
@@ -16,20 +14,9 @@ export default function Footer() {
     },
   ];
 
-  const infoLinks = [
-    { name: "User Guide", path: "/guide" },
-    { name: "Company Profile", path: "/about" },
-    { name: "Contact Us", path: "/contact" },
-  ];
-
-  const otherLinks = [
-    { name: "Terms of Service", path: "/terms" },
-    { name: "Privacy Policy", path: "/privacy" },
-  ];
-
   return (
     <footer className="bg-gray-900 text-white px-4 sm:px-8 md:px-16 py-12 font-['Noto_Sans_JP',sans-serif] animate-fade-in">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-8">
         {/* Brand Section */}
         <div>
           <h3 className="text-lg font-medium mb-4 tracking-wide">
@@ -54,42 +41,6 @@ export default function Footer() {
               </a>
             ))}
           </div>
-        </div>
-
-        {/* Information Section */}
-        <div>
-          <h3 className="text-lg font-medium mb-4 tracking-wide">Information</h3>
-          <ul className="space-y-2">
-            {infoLinks.map((link) => (
-              <li key={link.name}>
-                <Link
-                  to={link.path}
-                  className="text-gray-300 text-sm font-medium hover:text-teal-400 transition-all duration-200"
-                  aria-label={link.name}
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Other Section */}
-        <div>
-          <h3 className="text-lg font-medium mb-4 tracking-wide">Other</h3>
-          <ul className="space-y-2">
-            {otherLinks.map((link) => (
-              <li key={link.name}>
-                <Link
-                  to={link.path}
-                  className="text-gray-300 text-sm font-medium hover:text-teal-400 transition-all duration-200"
-                  aria-label={link.name}
-                >
-                  {link.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Language Selector */}

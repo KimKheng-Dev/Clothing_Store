@@ -1,5 +1,6 @@
 import { Sequelize } from "sequelize";
 import dotenv from "dotenv";
+import { getMysqlOptions } from "./mysqlOptions.js";
 dotenv.config();
 
 const sequelize = new Sequelize(
@@ -10,6 +11,7 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT || 3306),
     dialect: "mysql",
+    dialectOptions: getMysqlOptions(process.env.DB_HOST),
   }
 );
 

@@ -5,7 +5,7 @@ A full stack clothing storefront with a React client, Express API, and MySQL dat
 ## Technology
 
 - **Frontend:** React 19, JavaScript, Vite, React Router, Tailwind CSS 4, Keen Slider, React Toastify
-- **Backend:** Node.js (ES modules), Express 5, REST-style JSON endpoints
+- **Backend:** Node.js (ES modules), Express 5, REST-style JSON endpoints, Zod validation
 - **Database:** MySQL with Sequelize ORM and `mysql2`
 - **Authentication:** JWT bearer tokens; bcrypt password hashing
 - **Development:** npm, Nodemon, ESLint
@@ -27,12 +27,13 @@ MySQL (products, variants, customers, employees, orders)
 ## Features
 
 - Browse the catalog, view product details, and see a top-five ranking based on order-item quantities.
-- Register and sign in as a customer; sign-in issues a JWT. Passwords are hashed with bcrypt.
+- Register and sign in as a customer; sign-in issues a JWT. Passwords are hashed with bcrypt, and repeated failed logins are blocked.
+- Request validation with Zod, and consistent JSON errors (`{ "message": "..." }`).
 - Keep cart and favorites in shared React Context state.
 - Admin product list, create, edit, and delete operations protected by an admin-role JWT check. Deleting archives the product, so past orders keep their items.
 - Checkout endpoint requires a valid JWT.
 
-**Current implementation note:** checkout is a demo stub. It logs the submitted items and payment method and returns a generated mock order ID; it does not save an order or decrement inventory. Admin users and orders screens are placeholders.
+**Current implementation note:** checkout is a demo stub. It checks the submitted cart and returns a generated mock order ID; it does not save an order or decrement inventory. Admin users and orders screens are placeholders.
 
 ## Requirements
 
@@ -125,9 +126,12 @@ Frontend/src/pages/          Storefront, account, cart, and admin pages
 Frontend/src/components/     Shared layout, navigation, checkout UI
 Frontend/src/context/        Cart and favorites providers
 clothing-backend/routes/     API route definitions
-clothing-backend/controllers/ Request handling and data operations
+clothing-backend/controllers/ Request handling
+clothing-backend/services/   Product transactions and ranking
+clothing-backend/validation/ Request schemas
+clothing-backend/tests/      API tests
 clothing-backend/models/     Sequelize models and relationships
-clothing-backend/middleware/ JWT and admin authorization
+clothing-backend/middleware/ Authorization, validation, rate limits, errors
 MySQL/                       Schema, seed, query, and RBAC scripts
 ```
 

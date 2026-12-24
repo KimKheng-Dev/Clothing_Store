@@ -143,13 +143,6 @@ export default function Header() {
         {/* Navigation */}
         <nav className="flex items-center gap-6 text-sm font-medium">
           <Link
-            to="/guide"
-            className="text-gray-700 hover:text-teal-600 transition-all duration-200"
-            aria-label="New Comer's Guide"
-          >
-            Guide
-          </Link>
-          <Link
             to="/Favorites"
             className="text-gray-700 hover:text-teal-600 transition-all duration-200"
             aria-label="Wishlist"
@@ -197,30 +190,6 @@ export default function Header() {
                         Admin Panel
                       </Link>
                     )}
-                    <Link
-                      to="/profile"
-                      className="block px-4 py-2 text-gray-700 font-medium hover:bg-teal-50 hover:text-teal-600 transition-all duration-200"
-                      role="menuitem"
-                      onClick={toggleDropdown}
-                    >
-                      Profile Info
-                    </Link>
-                    <Link
-                      to="/orders"
-                      className="block px-4 py-2 text-gray-700 font-medium hover:bg-teal-50 hover:text-teal-600 transition-all duration-200"
-                      role="menuitem"
-                      onClick={toggleDropdown}
-                    >
-                      Previous Orders
-                    </Link>
-                    <Link
-                      to="/edit-address"
-                      className="block px-4 py-2 text-gray-700 font-medium hover:bg-teal-50 hover:text-teal-600 transition-all duration-200"
-                      role="menuitem"
-                      onClick={toggleDropdown}
-                    >
-                      Edit Address
-                    </Link>
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-red-600 font-medium hover:bg-teal-50 transition-all duration-200"

@@ -38,8 +38,8 @@ export default function AdminEditProduct() {
             variant_id: v.variant_id,
             size: v.size || "",
             color: v.color || "",
-            price: v.price || "",
-            stock: v.stock || "",
+            price: v.price ?? "",
+            stock: v.stock ?? "",
           })),
         });
       } catch (err) {
@@ -91,7 +91,7 @@ export default function AdminEditProduct() {
       return;
     }
     for (const variant of product.variants) {
-      if (!variant.size || !variant.color || !variant.price || !variant.stock) {
+      if (!variant.size || !variant.color || variant.price === "" || variant.stock === "") {
         toast.error("All variant fields are required");
         setIsLoading(false);
         return;
@@ -204,6 +204,7 @@ export default function AdminEditProduct() {
                 className="border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-black"
                 disabled={isLoading}
                 min={field === "price" || field === "stock" ? 0 : undefined}
+                step={field === "price" ? "0.01" : field === "stock" ? "1" : undefined}
                 required
               />
             ))}

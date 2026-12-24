@@ -1,21 +1,18 @@
 import jwt from 'jsonwebtoken';
+import { HttpError } from '../utils/httpError.js';
 
 const verifyToken = (req, res, next) => {
   const authHeader = req.headers.authorization;
-  
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'Access Denied. No Token Provided.' });
+  if (!authHeader?.startsWith('Bearer ')) {
+    throw new HttpError(401, 'Please log in first');
   }
-
-  const token = authHeader.split(' ')[1];
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded; // Attach user info to request
-    next();
-  } catch (err) {
-    res.status(403).json({ message: 'Invalid or expired token' });
+    req.user = jwt.verify(authHeader.slice('Bearer '.length), process.env.JWT_SECRET);
+  } catch {
+    throw new HttpError(401, 'Your session is invalid or has expired. Please log in again.');
   }
+  next();
 };
 
 export default verifyToken;

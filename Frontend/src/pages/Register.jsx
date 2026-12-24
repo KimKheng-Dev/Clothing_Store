@@ -124,6 +124,7 @@ export default function Register() {
             <input
               name="password"
               type="password"
+              minLength={8}
               value={formData.password}
               onChange={handleChange}
               className="w-full border px-3 py-2 rounded text-sm"

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import dotenv from "dotenv";
 import mysql from "mysql2/promise";
+import { getMysqlOptions } from "../config/mysqlOptions.js";
 
 dotenv.config({ quiet: true });
 
@@ -33,6 +34,7 @@ export const createTestDatabase = async () => {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     multipleStatements: true,
+    ...getMysqlOptions(process.env.DB_HOST),
   });
   await connection.query(
     `DROP DATABASE IF EXISTS ${TEST_DB_NAME}; CREATE DATABASE ${TEST_DB_NAME}; USE ${TEST_DB_NAME};`

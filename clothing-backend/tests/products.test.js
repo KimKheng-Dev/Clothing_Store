@@ -1,58 +1,30 @@
 import { after, before, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
-import express from "express";
-import jwt from "jsonwebtoken";
-import { createTestDatabase } from "./testDatabase.js";
+import { startTestServer } from "./testServer.js";
 
 // Seed data used below: product 1 has one variant (id 1, M / Blue), sold in order item 1.
 const PRODUCT = { product_name: "Blue T-Shirt", category: "Men", image_url: "", description: "Edited" };
 const SOLD_VARIANT = { variant_id: 1, size: "M", color: "Blue", price: 19.99, stock: 50 };
 const NEW_VARIANT = { size: "L", color: "Blue", price: 21.5, stock: 5 };
-// Passes the API's validation but not the database's (size is VARCHAR(20)).
-const UNSAVEABLE_VARIANT = { ...NEW_VARIANT, size: "X".repeat(21) };
+// Passes the API's checks, but MySQL ignores accents and rejects it as a copy of NEW_VARIANT.
+const UNSAVEABLE_VARIANT = { ...NEW_VARIANT, color: "Blué" };
 
-let connection;
-let sequelize;
-let server;
-let baseUrl;
+let api;
 
-const request = async (method, path, body, role = "admin") => {
-  const token = jwt.sign({ id: 1, role }, process.env.JWT_SECRET);
-  const response = await fetch(`${baseUrl}${path}`, {
-    method,
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: body && JSON.stringify(body),
-  });
-  return { status: response.status, body: await response.json() };
-};
+const request = (method, path, body, role = "admin") => api.request(method, path, body, role);
 
 const updateProduct = (variants, fields = {}) =>
   request("PUT", "/api/admin/products/1", { ...PRODUCT, ...fields, variants });
 
 const getVariants = async () => (await request("GET", "/api/products/1")).body.variants;
 
-const query = async (sql) => (await connection.query(sql))[0];
+const query = (sql) => api.query(sql);
 
 before(async () => {
-  const { default: productRoutes } = await import("../routes/products.js");
-  ({ sequelize } = (await import("../models/index.js")).default);
-  const app = express().use(express.json()).use("/api", productRoutes);
-  await new Promise((resolve) => {
-    server = app.listen(0, "127.0.0.1", resolve);
-  });
-  baseUrl = `http://127.0.0.1:${server.address().port}`;
+  api = await startTestServer();
 });
-
-beforeEach(async () => {
-  await connection?.end();
-  connection = await createTestDatabase();
-});
-
-after(async () => {
-  server?.close();
-  await sequelize?.close();
-  await connection?.end();
-});
+beforeEach(() => api.resetDatabase());
+after(() => api.stop());
 
 test("editing a product keeps its order history and variant ids", async () => {
   const response = await updateProduct([{ ...SOLD_VARIANT, price: 25 }]);
@@ -92,7 +64,7 @@ test("adding back a removed variant restores the original row", async () => {
 test("a failed edit changes nothing", async () => {
   const response = await updateProduct([NEW_VARIANT, UNSAVEABLE_VARIANT], { description: "Half saved" });
 
-  assert.equal(response.status, 500);
+  assert.equal(response.status, 409);
   const { body: product } = await request("GET", "/api/products/1");
   assert.equal(product.description, "Cotton t-shirt");
   assert.deepEqual(product.variants.map((v) => v.variant_id), [1]);
@@ -136,7 +108,7 @@ test("a failed create leaves no product behind", async () => {
     variants: [NEW_VARIANT, UNSAVEABLE_VARIANT],
   });
 
-  assert.equal(response.status, 500);
+  assert.equal(response.status, 409);
   assert.equal((await query("SELECT * FROM Products WHERE product_name = 'Orphan'")).length, 0);
 });
 

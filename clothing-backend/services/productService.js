@@ -1,20 +1,27 @@
 import db from "../models/index.js";
-const { sequelize, Product, Product_Variant } = db;
+import { HttpError } from "../utils/httpError.js";
+const { sequelize, Sequelize, Order_Item, Product, Product_Variant } = db;
 
-export class InvalidVariantError extends Error {}
+const VARIANT_CONFLICT =
+  "Another variant already uses this size and color. If you removed it earlier, add it as a new variant to restore it.";
 
-const toVariantFields = ({ size, color, price, stock }) => ({
-  size,
-  color,
-  price: parseFloat(price),
-  stock: parseInt(stock, 10),
-});
+/** Runs a product write as one transaction and explains size/color conflicts. */
+const inProductTransaction = async (work) => {
+  try {
+    return await sequelize.transaction(work);
+  } catch (err) {
+    if (err instanceof Sequelize.UniqueConstraintError) throw new HttpError(409, VARIANT_CONFLICT);
+    throw err;
+  }
+};
+
+const toVariantFields = ({ size, color, price, stock }) => ({ size, color, price, stock });
 
 const sizeColorKey = ({ size, color }) => `${size}|${color}`.toLowerCase();
 
 const assertUniqueVariants = (variants) => {
   if (new Set(variants.map(sizeColorKey)).size !== variants.length) {
-    throw new InvalidVariantError("Two variants have the same size and color");
+    throw new HttpError(400, "Two variants have the same size and color");
   }
 };
 
@@ -24,13 +31,13 @@ const assertUniqueVariants = (variants) => {
  */
 const matchVariants = (submitted, rows) => {
   const rowsById = new Map(rows.map((row) => [row.variant_id, row]));
-  const submittedIds = submitted.filter((v) => v.variant_id).map((v) => Number(v.variant_id));
+  const submittedIds = submitted.filter((v) => v.variant_id).map((v) => v.variant_id);
 
   if (submittedIds.some((id) => !rowsById.has(id))) {
-    throw new InvalidVariantError("A variant does not belong to this product");
+    throw new HttpError(400, "A variant does not belong to this product");
   }
   if (new Set(submittedIds).size !== submittedIds.length) {
-    throw new InvalidVariantError("The same variant was submitted twice");
+    throw new HttpError(400, "The same variant was submitted twice");
   }
 
   const unclaimed = rows.filter((row) => !submittedIds.includes(row.variant_id));
@@ -39,13 +46,34 @@ const matchVariants = (submitted, rows) => {
   return submitted.map((variant) => ({
     fields: toVariantFields(variant),
     row: variant.variant_id
-      ? rowsById.get(Number(variant.variant_id))
+      ? rowsById.get(variant.variant_id)
       : rowsByKey.get(sizeColorKey(variant)),
   }));
 };
 
+/** The best-selling products by units ordered, optionally within one category. */
+export const getTopSellingProducts = async ({ category, limit }) => {
+  const sales = await Order_Item.findAll({
+    attributes: ["product_id", [Sequelize.fn("SUM", Sequelize.col("quantity")), "totalSold"]],
+    include: { model: Product, as: "product", attributes: [], required: true, where: category ? { category } : {} },
+    group: ["Order_Item.product_id"],
+    order: [[Sequelize.literal("totalSold"), "DESC"], ["product_id", "ASC"]],
+    limit,
+    raw: true,
+  });
+  const products = await Product.findAll({
+    where: { product_id: sales.map((sale) => sale.product_id) },
+    include: [{ model: Product_Variant, as: "variants" }],
+  });
+  const productsById = new Map(products.map((product) => [product.product_id, product]));
+
+  return sales
+    .filter((sale) => productsById.has(sale.product_id))
+    .map((sale) => ({ ...productsById.get(sale.product_id).toJSON(), totalSold: Number(sale.totalSold) }));
+};
+
 export const createProductWithVariants = (productFields, variants) =>
-  sequelize.transaction(async (transaction) => {
+  inProductTransaction(async (transaction) => {
     assertUniqueVariants(variants);
     const product = await Product.create(productFields, { transaction });
     await Product_Variant.bulkCreate(
@@ -61,7 +89,7 @@ export const createProductWithVariants = (productFields, variants) =>
  * Returns null when the product does not exist.
  */
 export const updateProductWithVariants = (productId, productFields, variants) =>
-  sequelize.transaction(async (transaction) => {
+  inProductTransaction(async (transaction) => {
     assertUniqueVariants(variants);
 
     // The lock makes simultaneous edits of the same product wait for each other.

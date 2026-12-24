@@ -14,6 +14,8 @@ import AdminEditProduct from "./pages/admin/AdminEditProduct.jsx";
 import AdminOrderConfirmation from "./pages/admin/AdminOrderConfirmation";
 import Checkout from "./components/Checkout";
 import OrderConfirmation from "./components/OrderConfirmation";
+import NotFound from "./pages/NotFound";
+import { ToastContainer } from "react-toastify";
 
 function AdminRoute() {
   try {
@@ -48,8 +50,10 @@ function App() {
             <Route path="/admin/orders" element={<div>View Orders (Placeholder)</div>} />
             <Route path="/admin/order-confirmation/:orderId" element={<AdminOrderConfirmation />} />
           </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      <ToastContainer position="bottom-right" />
     </Router>
   );
 }

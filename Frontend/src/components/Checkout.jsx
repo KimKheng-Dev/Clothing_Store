@@ -24,7 +24,7 @@ export default function Checkout() {
     }
 
     try {
-      const response = await fetch('http://localhost:5000/api/checkout', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
