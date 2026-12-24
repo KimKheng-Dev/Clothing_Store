@@ -1,140 +1,160 @@
 # Clothing Store
 
-A full stack clothing storefront with a React client, Express API, and MySQL data store. The project demonstrates a product catalog, customer registration and login, cart and favorites state, and an admin product management flow.
+A full-stack online clothing store with a React storefront, an Express API and a MySQL database. Customers can browse products, place orders and follow their status. Admins manage products and orders.
 
-## Technology
+| Order confirmation | Admin orders |
+|---|---|
+| ![Order confirmation page](docs/screenshots/order-confirmation.png) | ![Admin order list](docs/screenshots/admin-orders.png) |
 
-- **Frontend:** React 19, JavaScript, Vite, React Router, Tailwind CSS 4, Keen Slider, React Toastify
-- **Backend:** Node.js (ES modules), Express 5, REST-style JSON endpoints, Zod validation
-- **Database:** MySQL with Sequelize ORM and `mysql2`
-- **Authentication:** JWT bearer tokens; bcrypt password hashing
-- **Development:** npm, Nodemon, ESLint
+## Highlights
 
-## Architecture
-
-The frontend in `Frontend/` provides the storefront and calls the API. React Context providers in `Frontend/src/context/` hold cart and favorites state. The backend in `clothing-backend/` exposes routes and controllers, checks JWTs for protected operations, and uses Sequelize models and associations to access MySQL. SQL schema and sample data scripts are in `MySQL/`.
-
-```
-Browser (React / Vite)
-        | HTTP JSON requests
-        v
-Express API (auth, products, checkout)
-        | Sequelize
-        v
-MySQL (products, variants, customers, employees, orders)
-```
+- **No overselling.** Checkout runs in one database transaction and locks the stock it sells. A test sends 8 buyers after the last item at once, and exactly one succeeds.
+- **Prices come from the server.** The API ignores prices sent by the browser. If a price changed while an item was in the cart, the customer sees the new total before ordering.
+- **Order history is never lost.** Deleted products are archived, and foreign keys stop MySQL from removing anything that has been sold.
+- **Tested against real MySQL.** 47 API tests cover sign-in, permissions, products, checkout and simultaneous orders.
 
 ## Features
 
-- Browse the catalog, view product details, and see a top-five ranking based on order-item quantities.
-- Register and sign in as a customer; sign-in issues a JWT. Passwords are hashed with bcrypt, and repeated failed logins are blocked.
-- Request validation with Zod, and consistent JSON errors (`{ "message": "..." }`).
-- Keep cart and favorites in shared React Context state.
-- Admin product list, create, edit, and delete operations protected by an admin-role JWT check. Deleting archives the product, so past orders keep their items.
-- Checkout endpoint requires a valid JWT.
+**Customers**
+- Browse, search, filter and sort products
+- See best sellers, overall or by category
+- Keep a cart that survives a page reload, and mark favorites
+- Register, sign in, check out and view past orders
 
-**Current implementation note:** checkout is a demo stub. It checks the submitted cart and returns a generated mock order ID; it does not save an order or decrement inventory. Admin users and orders screens are placeholders.
+**Admins**
+- Create, edit and archive products with sizes, colors, prices and stock
+- View all orders and move them from Pending to Delivered
+- Cancel orders, which returns the items to stock
 
-## Requirements
+**Security**
+- Passwords hashed with bcrypt, and JWT sign-in with separate customer and admin access
+- Every request body validated with Zod
+- Repeated failed logins blocked for 15 minutes
 
-- Node.js 18 or newer and npm
-- MySQL Server
-- Git (optional, for cloning)
+## Built with
 
-## Run locally
+| Part | Tools |
+|---|---|
+| Frontend | React 19, React Router, Tailwind CSS 4, Vite |
+| Backend | Node.js, Express 5, Sequelize, Zod |
+| Database | MySQL 8 |
+| Tests | Node.js test runner |
 
-### 1. Create and seed the database
+## How it works
 
-Create the `Clothing_Store_DB` database in MySQL, then run these scripts from the repository root using MySQL Workbench or the MySQL CLI, in order:
+```
+React app ── JSON over HTTP ──> Express API ── Sequelize ──> MySQL
 
-1. `MySQL/1_Tables_(DDL).sql`
-2. `MySQL/4_Inserts.sql`
+A request passes through:
+route → sign-in and validation → controller → service (business rules) → database
+```
 
-If you created the database before products could be archived (no `deletedAt` column), drop `Clothing_Store_DB` and run both scripts again. This erases its data.
+```text
+Frontend/src/
+  pages/          Storefront, account and admin pages
+  components/     Shared interface parts
+  context/        Cart and favorites
+  lib/            API helper
+clothing-backend/
+  routes/         API addresses
+  middleware/     Sign-in, validation, rate limits, errors
+  controllers/    Read the request, send the response
+  services/       Checkout, orders, products and ranking
+  models/         Database tables
+  validation/     Rules for request data
+  tests/          API tests
+MySQL/            Table, demo data, report and role scripts
+```
 
-The RBAC script is optional and defines MySQL database roles/users; the application itself uses JWT roles for API authorization. Review the script before running it because it creates database users and grants privileges.
+## Run it locally
 
-### 2. Configure and start the API
+You need [Node.js](https://nodejs.org/) 20.10 or newer and MySQL 8. The commands below are for PowerShell.
+
+### 1. Create the database
+
+In MySQL Workbench, run these scripts in order:
+
+1. `MySQL/1_Tables_(DDL).sql` creates the database and its tables.
+2. `MySQL/4_Inserts.sql` adds the demo data. Select `Clothing_Store_DB` first.
+
+If you have an older copy of the database without a `deletedAt` column in `Products`, drop it and run both scripts again. This erases its data.
+
+### 2. Start the API
 
 ```powershell
 cd clothing-backend
 npm install
+Copy-Item .env.example .env
 ```
 
-Create `clothing-backend/.env`:
+Open `.env` and set `DB_PASSWORD` to your MySQL password and `JWT_SECRET` to a long random value. This command creates one:
 
-```env
-PORT=5000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_mysql_password
-DB_NAME=Clothing_Store_DB
-JWT_SECRET=replace_with_a_long_random_secret
+```powershell
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Start the server:
+Then start the API at `http://localhost:5000`:
 
 ```powershell
 npm run dev
 ```
 
-The API connects to MySQL before listening on `http://localhost:5000`.
-
-### 3. Configure and start the frontend
+### 3. Start the website
 
 In a second terminal:
 
 ```powershell
 cd Frontend
 npm install
-```
-
-Create `Frontend/.env`:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-Start Vite and open the URL it prints (normally `http://localhost:5173`):
-
-```powershell
+Set-Content .env "VITE_API_URL=http://localhost:5000/api"
 npm run dev
 ```
 
-## Run the API tests
+Open the address it prints, normally `http://localhost:5173`.
 
-The tests need a running MySQL server. They use the connection settings from `clothing-backend/.env`, but **drop and recreate their own database**, `clothing_store_test`; they never touch `Clothing_Store_DB`.
+### Demo accounts
+
+These accounts come from the demo data and are for local use only.
+
+| Role | Email | Password |
+|---|---|---|
+| Customer | `alice.johnson@gmail.com` | `user` |
+| Admin | `rock@store.com` | `admin` |
+
+## Run the tests
 
 ```powershell
 cd clothing-backend
 npm test
 ```
 
-## Demo accounts
+The tests need MySQL running and use the connection settings in `clothing-backend/.env`. The MySQL user must be allowed to create databases. Each run **drops and recreates** a separate database called `clothing_store_test` and never touches `Clothing_Store_DB`.
 
-The SQL seed data is intended to provide demo accounts. The previously documented credentials are:
+## API
 
-- Admin: `rock@store.com` / `admin`
-- Customer: `alice.johnson@gmail.com` / `user`
+All addresses start with `/api`. Errors are returned as `{ "message": "..." }`.
 
-Verify these against your local seed data before recording or sharing; credentials can differ if the database was seeded or changed separately.
+| Method | Address | Who | Purpose |
+|---|---|---|---|
+| POST | `/auth/register` | Anyone | Create a customer account |
+| POST | `/auth/login` | Anyone | Sign in and get a token |
+| GET | `/auth/me` | Signed in | Check the current token |
+| GET | `/products`, `/products/:id` | Anyone | View products |
+| GET | `/ranking?category=Men` | Anyone | Top 5 best sellers; category is optional |
+| POST | `/checkout` | Customer | Place an order |
+| GET | `/orders`, `/orders/:id` | Customer | View own orders |
+| GET, POST | `/admin/products` | Admin | List or create products |
+| GET, PUT, DELETE | `/admin/products/:id` | Admin | View, edit or archive a product |
+| GET | `/admin/orders`, `/admin/orders/:id` | Admin | View all orders |
+| PATCH | `/admin/orders/:id/status` | Admin | Move an order to its next status |
 
-## Project map
+## Current limits
 
-```text
-Frontend/src/pages/          Storefront, account, cart, and admin pages
-Frontend/src/components/     Shared layout, navigation, checkout UI
-Frontend/src/context/        Cart and favorites providers
-clothing-backend/routes/     API route definitions
-clothing-backend/controllers/ Request handling
-clothing-backend/services/   Product transactions and ranking
-clothing-backend/validation/ Request schemas
-clothing-backend/tests/      API tests
-clothing-backend/models/     Sequelize models and relationships
-clothing-backend/middleware/ Authorization, validation, rate limits, errors
-MySQL/                       Schema, seed, query, and RBAC scripts
-```
+- No real payment is taken, so every payment stays "Pending".
+- The admin users page and the language menu are placeholders.
+- The `Inventory` and `Suppliers` tables are used only by the SQL scripts. The store uses the stock saved on each product variant.
 
-## Known setup detail
+## Optional SQL scripts
 
-The backend uses `sequelize.sync()` at startup. The SQL scripts are the documented way to create and seed the demo database; keep model definitions and SQL schema aligned when changing the data model.
+- `MySQL/2_Complex_SQL_Queries.sql` contains sales and stock reports.
+- `MySQL/3_RBAC.sql` demonstrates MySQL roles. It creates database users with simple example passwords, so don't run it on a shared server.
