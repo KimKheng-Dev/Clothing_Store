@@ -9,39 +9,36 @@ export default (sequelize, DataTypes) => {
       },
       customer_id: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true, // kept as null when a customer is deleted
+      },
+      employee_id: {
+        type: DataTypes.INTEGER, // the admin who last changed the status
       },
       order_date: {
         type: DataTypes.DATE,
+        allowNull: false,
         defaultValue: DataTypes.NOW,
       },
       status: {
-        type: DataTypes.ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled'),
-        defaultValue: 'pending',
+        type: DataTypes.ENUM('Pending', 'Confirmed', 'Out for Delivery', 'Delivered', 'Cancelled'),
+        defaultValue: 'Pending',
       },
       total_amount: {
         type: DataTypes.DECIMAL(10, 2),
         allowNull: false,
-        defaultValue: 0.0,
-      },
-      createdAt: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-      },
-      updatedAt: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
+        get() {
+          const value = this.getDataValue('total_amount');
+          return value === null ? null : parseFloat(value);
+        },
       },
     },
     {
       tableName: 'Orders',
-      timestamps: true,
+      timestamps: false,
     }
   );
 
-  Order.associate = ({ Customer, Order_Item }) => {
+  Order.associate = ({ Customer, Order_Item, Payment }) => {
     Order.belongsTo(Customer, {
       foreignKey: 'customer_id',
       as: 'customer',
@@ -50,6 +47,11 @@ export default (sequelize, DataTypes) => {
     Order.hasMany(Order_Item, {
       foreignKey: 'order_id',
       as: 'order_items',
+    });
+
+    Order.hasOne(Payment, {
+      foreignKey: 'order_id',
+      as: 'payment',
     });
   };
 

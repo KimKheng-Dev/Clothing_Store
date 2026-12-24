@@ -18,6 +18,8 @@ const requiredText = (label, maxLength) =>
 
 const variantSchema = z.object({
   variant_id: z.number("Invalid variant").int("Invalid variant").positive("Invalid variant").optional(),
+  // The stock the edit form loaded, so a sale made since then is not overwritten.
+  original_stock: z.number("Invalid stock").int("Invalid stock").min(0, "Invalid stock").optional(),
   size: requiredText("Size", 20),
   color: requiredText("Color", 30),
   price: numberFromForm("Price must be a number, 0 or more").pipe(

@@ -1,46 +1,53 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom';
+import { apiRequest } from '../lib/api';
+import ErrorMessage from './ErrorMessage';
 
 export default function Checkout() {
-  const { cartItems, clearCart } = useCart();
+  const { cartItems, clearCart, setCartItems } = useCart();
   const navigate = useNavigate();
   const [paymentMethod, setPaymentMethod] = useState('credit_card');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const total = cartItems.reduce((sum, item) => sum + item.variant.price * item.quantity, 0);
 
+  // Replaces the saved prices and stock with current ones, and drops items no longer sold.
+  const refreshCart = async () => {
+    const products = await apiRequest('/products');
+    const current = new Map(
+      products.flatMap((product) => product.variants.map((variant) => [variant.variant_id, { product, variant }]))
+    );
+    setCartItems((items) =>
+      items
+        .filter((item) => current.has(item.variant.variant_id))
+        .map((item) => ({ ...item, ...current.get(item.variant.variant_id) }))
+    );
+  };
+
   const handleCheckout = async () => {
-    if (!cartItems.length) {
-      setError('Your cart is empty.');
-      return;
-    }
-
-    const token = localStorage.getItem('token'); // ✅ retrieve JWT
-
-    if (!token) {
-      setError('Please log in to complete checkout.');
-      return;
-    }
-
+    setError(null);
+    setIsSubmitting(true);
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL}/checkout`, {
+      const { orderId } = await apiRequest('/checkout', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`, // ✅ send JWT
+        body: {
+          items: cartItems.map(({ variant, quantity }) => ({
+            variant: { variant_id: variant.variant_id },
+            quantity,
+          })),
+          paymentMethod,
+          expectedTotal: total,
         },
-        body: JSON.stringify({ items: cartItems, paymentMethod }),
       });
-
-      const result = await response.json();
-
-      if (!response.ok) throw new Error(result.message || 'Checkout failed');
-
       clearCart();
-      navigate(`/order-confirmation/${result.orderId}`);
+      navigate(`/order-confirmation/${orderId}`, { state: { isNewOrder: true } });
     } catch (err) {
-      setError(err.message);
+      setError(err);
+      if (err.status === 409) await refreshCart().catch(console.error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -49,7 +56,7 @@ export default function Checkout() {
       <div className="max-w-5xl mx-auto">
         <h2 className="text-3xl font-bold mb-6">Checkout</h2>
 
-        {error && <p className="text-red-600 mb-4">{error}</p>}
+        {error && <div className="mb-4"><ErrorMessage error={error} /></div>}
 
         {cartItems.length > 0 ? (
           <>
@@ -64,7 +71,7 @@ export default function Checkout() {
                   <div className="flex-1">
                     <h4 className="text-lg font-semibold">{item.product.product_name}</h4>
                     <p className="text-gray-600 text-sm">
-                      Size: {item.variant.size} | Color: {item.variant.color}
+                      Size: {item.variant.size} | Color: {item.variant.color} | Quantity: {item.quantity}
                     </p>
                     <p className="text-black font-semibold">
                       ${(item.variant.price * item.quantity).toFixed(2)}
@@ -91,9 +98,10 @@ export default function Checkout() {
               <p className="text-xl font-semibold mb-4">Total: ${total.toFixed(2)}</p>
               <button
                 onClick={handleCheckout}
-                className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800"
+                disabled={isSubmitting}
+                className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 disabled:bg-gray-500"
               >
-                Place Order
+                {isSubmitting ? 'Placing order...' : 'Place Order'}
               </button>
             </div>
           </>

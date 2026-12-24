@@ -78,14 +78,6 @@ export default function AdminDashboard() {
           <h2 className="text-xl font-semibold">📦 View Orders</h2>
           <p className="text-gray-500 text-sm mt-2">Track customer orders and delivery.</p>
         </button>
-        <button
-          onClick={() => navigate("/admin/order-confirmation/1")} // Test with orderId 1
-          className="bg-white p-6 rounded-lg shadow cursor-pointer hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-black"
-          aria-label="View Order Confirmations"
-        >
-          <h2 className="text-xl font-semibold">✅ Order Confirmations</h2>
-          <p className="text-gray-500 text-sm mt-2">Review completed orders.</p>
-        </button>
       </div>
 
       <div className="mt-10">

@@ -80,7 +80,7 @@ test("checkout rejects invalid carts", async () => {
   });
   const checkout = (body, role = "user") => api.request("POST", "/api/checkout", body, role);
 
-  assert.equal((await checkout(cart(1))).status, 200);
+  assert.equal((await checkout(cart(1))).status, 201);
   assert.equal((await checkout(cart(1), null)).status, 401);
   for (const body of [cart(-5), cart(0), cart(1, "nonsense"), { ...cart(1), items: "abc" }, { ...cart(1), items: [] }]) {
     const response = await checkout(body);

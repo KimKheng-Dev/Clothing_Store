@@ -11,9 +11,11 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminProductDashboard from "./pages/admin/AdminProductDashboard";
 import AdminCreateProduct from "./pages/admin/AdminCreateProduct";
 import AdminEditProduct from "./pages/admin/AdminEditProduct.jsx";
-import AdminOrderConfirmation from "./pages/admin/AdminOrderConfirmation";
+import AdminOrders from "./pages/admin/AdminOrders";
+import AdminOrderDetail from "./pages/admin/AdminOrderDetail";
 import Checkout from "./components/Checkout";
 import OrderConfirmation from "./components/OrderConfirmation";
+import Orders from "./pages/Orders";
 import NotFound from "./pages/NotFound";
 import { ToastContainer } from "react-toastify";
 
@@ -41,14 +43,15 @@ function App() {
           <Route path="/Favorites" element={<Favorites />} />
           <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/orders" element={<Orders />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/products" element={<AdminProductDashboard />} />
             <Route path="/admin/products/create" element={<AdminCreateProduct />} />
             <Route path="/admin/products/edit/:id" element={<AdminEditProduct />} />
             <Route path="/admin/users" element={<div>Manage Users (Placeholder)</div>} />
-            <Route path="/admin/orders" element={<div>View Orders (Placeholder)</div>} />
-            <Route path="/admin/order-confirmation/:orderId" element={<AdminOrderConfirmation />} />
+            <Route path="/admin/orders" element={<AdminOrders />} />
+            <Route path="/admin/orders/:orderId" element={<AdminOrderDetail />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

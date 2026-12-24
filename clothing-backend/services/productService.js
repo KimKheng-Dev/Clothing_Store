@@ -1,6 +1,6 @@
 import db from "../models/index.js";
 import { HttpError } from "../utils/httpError.js";
-const { sequelize, Sequelize, Order_Item, Product, Product_Variant } = db;
+const { sequelize, Sequelize, Order, Order_Item, Product, Product_Variant } = db;
 
 const VARIANT_CONFLICT =
   "Another variant already uses this size and color. If you removed it earlier, add it as a new variant to restore it.";
@@ -25,6 +25,16 @@ const assertUniqueVariants = (variants) => {
   }
 };
 
+/** Decides which stock to save when orders may have changed it since the edit form was opened. */
+const resolveStock = (row, { stock, original_stock }) => {
+  if (original_stock === undefined || row.stock === original_stock) return stock;
+  if (stock === original_stock) return row.stock; // the admin did not touch it, so keep the sales
+  throw new HttpError(
+    409,
+    `The stock of ${row.size}, ${row.color} changed to ${row.stock} while you were editing. Reload the page and try again.`
+  );
+};
+
 /**
  * Pairs each submitted variant with the row it refers to: by variant_id when given,
  * otherwise by size and color. Pairs without a row are new variants.
@@ -43,19 +53,29 @@ const matchVariants = (submitted, rows) => {
   const unclaimed = rows.filter((row) => !submittedIds.includes(row.variant_id));
   const rowsByKey = new Map(unclaimed.map((row) => [sizeColorKey(row), row]));
 
-  return submitted.map((variant) => ({
-    fields: toVariantFields(variant),
-    row: variant.variant_id
+  return submitted.map((variant) => {
+    const row = variant.variant_id
       ? rowsById.get(variant.variant_id)
-      : rowsByKey.get(sizeColorKey(variant)),
-  }));
+      : rowsByKey.get(sizeColorKey(variant));
+    const fields = toVariantFields(variant);
+    return { row, fields: row ? { ...fields, stock: resolveStock(row, variant) } : fields };
+  });
 };
 
-/** The best-selling products by units ordered, optionally within one category. */
+/** The best-selling products by units ordered (not cancelled), optionally within one category. */
 export const getTopSellingProducts = async ({ category, limit }) => {
   const sales = await Order_Item.findAll({
     attributes: ["product_id", [Sequelize.fn("SUM", Sequelize.col("quantity")), "totalSold"]],
-    include: { model: Product, as: "product", attributes: [], required: true, where: category ? { category } : {} },
+    include: [
+      { model: Product, as: "product", attributes: [], required: true, where: category ? { category } : {} },
+      {
+        model: Order,
+        as: "order",
+        attributes: [],
+        required: true,
+        where: { status: { [Sequelize.Op.ne]: "Cancelled" } },
+      },
+    ],
     group: ["Order_Item.product_id"],
     order: [[Sequelize.literal("totalSold"), "DESC"], ["product_id", "ASC"]],
     limit,
@@ -101,6 +121,8 @@ export const updateProductWithVariants = (productId, productFields, variants) =>
     const rows = await Product_Variant.findAll({
       where: { product_id: product.product_id },
       paranoid: false, // include archived variants so they can be restored
+      order: ["variant_id"], // same lock order as orders: product first, then variants by id
+      lock: transaction.LOCK.UPDATE,
       transaction,
     });
     const matches = matchVariants(variants, rows);

@@ -40,6 +40,7 @@ export default function AdminEditProduct() {
             color: v.color || "",
             price: v.price ?? "",
             stock: v.stock ?? "",
+            original_stock: v.stock,
           })),
         });
       } catch (err) {

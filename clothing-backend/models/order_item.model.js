@@ -33,20 +33,10 @@ export default (sequelize, DataTypes) => {
           return value === null ? null : parseFloat(value); // Ensure number for frontend
         },
       },
-      createdAt: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-      },
-      updatedAt: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW,
-      },
     },
     {
       tableName: 'Order_Items',
-      timestamps: true,
+      timestamps: false,
     }
   );
 

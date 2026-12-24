@@ -18,9 +18,9 @@ export const startTestServer = async () => {
     },
     query: async (sql) => (await connection.query(sql))[0],
     /** role: "admin", "user", or null for no token. A string body is sent as it is. */
-    request: async (method, path, body, role = null) => {
+    request: async (method, path, body, role = null, id = 1) => {
       const headers = { "Content-Type": "application/json" };
-      if (role) headers.Authorization = `Bearer ${jwt.sign({ id: 1, role }, process.env.JWT_SECRET)}`;
+      if (role) headers.Authorization = `Bearer ${jwt.sign({ id, role }, process.env.JWT_SECRET)}`;
       const response = await fetch(`${baseUrl}${path}`, {
         method,
         headers,

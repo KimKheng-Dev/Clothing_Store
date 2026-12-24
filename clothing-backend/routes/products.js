@@ -1,7 +1,7 @@
 import express from "express";
 import validateBody from "../middleware/validateBody.js";
+import validateId from "../middleware/validateId.js";
 import verifyAdmin from "../middleware/verifyAdmin.js";
-import { HttpError } from "../utils/httpError.js";
 import { productSchema } from "../validation/productSchemas.js";
 import {
   getAllProducts,
@@ -14,10 +14,7 @@ import {
 
 const router = express.Router();
 
-router.param("id", (req, res, next, id) => {
-  if (!/^[1-9]\d{0,9}$/.test(id)) throw new HttpError(400, "Invalid product ID");
-  next();
-});
+router.param("id", validateId);
 
 // Public
 router.get("/products", getAllProducts);

@@ -190,6 +190,16 @@ export default function Header() {
                         Admin Panel
                       </Link>
                     )}
+                    {user?.role === "user" && (
+                      <Link
+                        to="/orders"
+                        className="block px-4 py-2 text-gray-700 font-medium hover:bg-teal-50 hover:text-teal-600 transition-all duration-200"
+                        role="menuitem"
+                        onClick={toggleDropdown}
+                      >
+                        Previous Orders
+                      </Link>
+                    )}
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-red-600 font-medium hover:bg-teal-50 transition-all duration-200"

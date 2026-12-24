@@ -127,6 +127,32 @@ test("the database refuses to erase a sold variant or product", async () => {
   await assert.rejects(query("DELETE FROM Products WHERE product_id = 1"), /foreign key/i);
 });
 
+test("saving an old form does not undo stock sold in the meantime", async () => {
+  await query("UPDATE Product_Variants SET stock = 47 WHERE variant_id = 1"); // 3 sold since the form loaded
+
+  const response = await updateProduct([{ ...SOLD_VARIANT, price: 25, original_stock: 50 }]);
+
+  assert.equal(response.status, 200);
+  assert.deepEqual((await getVariants()).map((v) => [v.price, v.stock]), [[25, 47]]);
+});
+
+test("changing stock that has moved in the meantime is a conflict", async () => {
+  await query("UPDATE Product_Variants SET stock = 47 WHERE variant_id = 1");
+
+  const response = await updateProduct([{ ...SOLD_VARIANT, stock: 60, original_stock: 50 }]);
+
+  assert.equal(response.status, 409);
+  assert.match(response.body.message, /47/);
+  assert.equal((await getVariants())[0].stock, 47);
+});
+
+test("an admin can change stock that has not moved", async () => {
+  const response = await updateProduct([{ ...SOLD_VARIANT, stock: 60, original_stock: 50 }]);
+
+  assert.equal(response.status, 200);
+  assert.equal((await getVariants())[0].stock, 60);
+});
+
 test("customers cannot edit or delete products", async () => {
   const body = { ...PRODUCT, variants: [SOLD_VARIANT] };
 
