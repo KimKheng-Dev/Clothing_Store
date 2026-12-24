@@ -37,6 +37,7 @@ export default (sequelize, DataTypes) => {
     {
       tableName: "Products",
       timestamps: true,
+      paranoid: true, // destroy() sets deletedAt, so past orders keep their rows
     }
   );
 

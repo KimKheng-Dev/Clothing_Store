@@ -1,5 +1,25 @@
 import db from "../models/index.js";
+import {
+  createProductWithVariants,
+  updateProductWithVariants,
+  InvalidVariantError,
+} from "../services/productService.js";
 const { Product, Product_Variant, Order_Item, Sequelize } = db;
+
+// Maps the expected failures of a product write to a response; anything else is a server error.
+const sendWriteError = (res, err, action) => {
+  if (err instanceof InvalidVariantError) {
+    return res.status(400).json({ message: err.message });
+  }
+  if (err instanceof Sequelize.UniqueConstraintError) {
+    return res.status(409).json({
+      message:
+        "Another variant already uses this size and color. If you removed it earlier, add it as a new variant to restore it.",
+    });
+  }
+  console.error(`Error ${action} product:`, err);
+  return res.status(500).json({ message: `Server error: ${err.message}` });
+};
 
 // ─────────────────────────────────────────
 // Public: Get all products
@@ -124,26 +144,14 @@ export const createProduct = async (req, res) => {
       }
     }
 
-    const product = await Product.create({
-      product_name,
-      category,
-      image_url,
-      description,
-    });
-
-    const variantData = variants.map((variant) => ({
-      product_id: product.product_id,
-      size: variant.size,
-      color: variant.color,
-      price: parseFloat(variant.price),
-      stock: parseInt(variant.stock, 10),
-    }));
-    await Product_Variant.bulkCreate(variantData);
+    const product = await createProductWithVariants(
+      { product_name, category, image_url, description },
+      variants
+    );
 
     res.status(201).json({ message: "Product created successfully", product_id: product.product_id });
   } catch (err) {
-    console.error("Error creating product:", err);
-    res.status(500).json({ message: `Server error: ${err.message}` });
+    sendWriteError(res, err, "creating");
   }
 };
 
@@ -170,37 +178,22 @@ export const updateProduct = async (req, res) => {
       }
     }
 
-    const product = await Product.findByPk(id);
+    const product = await updateProductWithVariants(
+      id,
+      { product_name, category, image_url, description },
+      variants
+    );
     if (!product) {
       return res.status(404).json({ message: "Product not found" });
     }
 
-    await product.update({
-      product_name,
-      category,
-      image_url,
-      description,
-    });
-
-    await Product_Variant.destroy({ where: { product_id: id } });
-
-    const variantData = variants.map((variant) => ({
-      product_id: id,
-      size: variant.size,
-      color: variant.color,
-      price: parseFloat(variant.price),
-      stock: parseInt(variant.stock, 10),
-    }));
-    await Product_Variant.bulkCreate(variantData);
-
     res.json({ message: "Product updated successfully" });
   } catch (err) {
-    console.error("Error updating product:", err);
-    res.status(500).json({ message: `Server error: ${err.message}` });
+    sendWriteError(res, err, "updating");
   }
 };
 
-// Admin: Delete product
+// Admin: Delete product (archives it, so past orders keep their items)
 export const deleteProduct = async (req, res) => {
   const { id } = req.params;
   if (isNaN(id)) {

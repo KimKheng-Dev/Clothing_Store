@@ -29,7 +29,7 @@ MySQL (products, variants, customers, employees, orders)
 - Browse the catalog, view product details, and see a top-five ranking based on order-item quantities.
 - Register and sign in as a customer; sign-in issues a JWT. Passwords are hashed with bcrypt.
 - Keep cart and favorites in shared React Context state.
-- Admin product list, create, edit, and delete operations protected by an admin-role JWT check.
+- Admin product list, create, edit, and delete operations protected by an admin-role JWT check. Deleting archives the product, so past orders keep their items.
 - Checkout endpoint requires a valid JWT.
 
 **Current implementation note:** checkout is a demo stub. It logs the submitted items and payment method and returns a generated mock order ID; it does not save an order or decrement inventory. Admin users and orders screens are placeholders.
@@ -48,6 +48,8 @@ Create the `Clothing_Store_DB` database in MySQL, then run these scripts from th
 
 1. `MySQL/1_Tables_(DDL).sql`
 2. `MySQL/4_Inserts.sql`
+
+If you created the database before products could be archived (no `deletedAt` column), drop `Clothing_Store_DB` and run both scripts again. This erases its data.
 
 The RBAC script is optional and defines MySQL database roles/users; the application itself uses JWT roles for API authorization. Review the script before running it because it creates database users and grants privileges.
 
@@ -96,6 +98,15 @@ Start Vite and open the URL it prints (normally `http://localhost:5173`):
 
 ```powershell
 npm run dev
+```
+
+## Run the API tests
+
+The tests need a running MySQL server. They use the connection settings from `clothing-backend/.env`, but **drop and recreate their own database**, `clothing_store_test`; they never touch `Clothing_Store_DB`.
+
+```powershell
+cd clothing-backend
+npm test
 ```
 
 ## Demo accounts

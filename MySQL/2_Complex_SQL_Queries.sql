@@ -33,7 +33,7 @@ ORDER BY o.order_date DESC;
 SELECT p.product_name, v.size, v.color
 FROM Product_Variants v
 JOIN Products p ON v.product_id = p.product_id
-WHERE v.stock = 0;
+WHERE v.stock = 0 AND v.deletedAt IS NULL AND p.deletedAt IS NULL;
 
 -- 6. Total Revenue by Product Category
 SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue
@@ -54,7 +54,7 @@ LIMIT 10;
 SELECT p.product_id, p.product_name
 FROM Products p
 LEFT JOIN Order_Items oi ON p.product_id = oi.product_id
-WHERE oi.order_id IS NULL;
+WHERE oi.order_id IS NULL AND p.deletedAt IS NULL;
 
 -- 9. Order Details With Customer and Variant Info
 SELECT o.order_id, c.full_name, v.size, v.color, oi.quantity, oi.unit_price

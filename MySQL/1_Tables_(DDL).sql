@@ -33,7 +33,8 @@ CREATE TABLE Products (
     image_url VARCHAR(255),
     description TEXT,
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deletedAt DATETIME NULL -- Set when archived
 );
 
 -- 5. Product Images Table
@@ -56,6 +57,7 @@ CREATE TABLE Product_Variants (
     UNIQUE (product_id, size, color),
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deletedAt DATETIME NULL, -- Set when archived
     FOREIGN KEY (product_id) REFERENCES Products(product_id)
         ON DELETE CASCADE ON UPDATE CASCADE
 );
@@ -85,9 +87,9 @@ CREATE TABLE Order_Items (
     FOREIGN KEY (order_id) REFERENCES Orders(order_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (variant_id) REFERENCES Product_Variants(variant_id)
-        ON DELETE CASCADE ON UPDATE CASCADE,
+        ON DELETE RESTRICT ON UPDATE CASCADE,
     FOREIGN KEY (product_id) REFERENCES Products(product_id)
-        ON DELETE CASCADE ON UPDATE CASCADE
+        ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- 9. Suppliers Table

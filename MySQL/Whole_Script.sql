@@ -32,9 +32,9 @@ CREATE TABLE Products (
     category ENUM('Men', 'Women', 'Girls', 'Boys', 'Accessories') NOT NULL,
     image_url VARCHAR(255),
     description TEXT,
-    UNIQUE (product_name, category),
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deletedAt DATETIME NULL -- Set when archived
 );
 
 -- 5. Product Images Table
@@ -54,8 +54,10 @@ CREATE TABLE Product_Variants (
     color VARCHAR(30),
     stock INT NOT NULL CHECK (stock >= 0),
     price DECIMAL(10,2) NOT NULL CHECK (price >= 0),
+    UNIQUE (product_id, size, color),
     createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deletedAt DATETIME NULL, -- Set when archived
     FOREIGN KEY (product_id) REFERENCES Products(product_id)
         ON DELETE CASCADE ON UPDATE CASCADE
 );
@@ -85,9 +87,9 @@ CREATE TABLE Order_Items (
     FOREIGN KEY (order_id) REFERENCES Orders(order_id)
         ON DELETE CASCADE ON UPDATE CASCADE,
     FOREIGN KEY (variant_id) REFERENCES Product_Variants(variant_id)
-        ON DELETE CASCADE ON UPDATE CASCADE,
+        ON DELETE RESTRICT ON UPDATE CASCADE,
     FOREIGN KEY (product_id) REFERENCES Products(product_id)
-        ON DELETE CASCADE ON UPDATE CASCADE
+        ON DELETE RESTRICT ON UPDATE CASCADE
 );
 
 -- 9. Suppliers Table
@@ -254,7 +256,7 @@ ORDER BY o.order_date DESC;
 SELECT p.product_name, v.size, v.color
 FROM Product_Variants v
 JOIN Products p ON v.product_id = p.product_id
-WHERE v.stock = 0;
+WHERE v.stock = 0 AND v.deletedAt IS NULL AND p.deletedAt IS NULL;
 
 -- 6. Total Revenue by Product Category
 SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue
@@ -275,7 +277,7 @@ LIMIT 10;
 SELECT p.product_id, p.product_name
 FROM Products p
 LEFT JOIN Order_Items oi ON p.product_id = oi.product_id
-WHERE oi.order_id IS NULL;
+WHERE oi.order_id IS NULL AND p.deletedAt IS NULL;
 
 -- 9. Order Details With Customer and Variant Info
 SELECT o.order_id, c.full_name, v.size, v.color, oi.quantity, oi.unit_price
