@@ -2,6 +2,8 @@
 
 A full-stack online clothing store with a React storefront, an Express API and a MySQL database. Customers can browse products, place orders and follow their status. Admins manage products and orders.
 
+![Shop page with product photos](docs/screenshots/shop.png)
+
 | Order confirmation | Admin orders |
 |---|---|
 | ![Order confirmation page](docs/screenshots/order-confirmation.png) | ![Admin order list](docs/screenshots/admin-orders.png) |
