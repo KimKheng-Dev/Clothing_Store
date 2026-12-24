@@ -22,7 +22,7 @@ export default function Like() {
             <div key={product.product_id} className="relative">
               <Link to={`/product/${product.product_id}`} className="block border rounded shadow hover:shadow-lg overflow-hidden">
                 <img
-                  src={product.image_url || "/placeholder.jpg"}
+                  src={product.image_url || "/placeholder.svg"}
                   alt={product.product_name}
                   className="w-full h-40 object-cover"
                 />

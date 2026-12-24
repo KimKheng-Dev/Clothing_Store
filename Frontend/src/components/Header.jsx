@@ -9,6 +9,16 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // Handle logout
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    setIsLoggedIn(false);
+    setUser(null);
+    setShowDropdown(false);
+    navigate("/login", { replace: true });
+  }, [navigate]);
+
   // Check authentication status
   useEffect(() => {
     const token = localStorage.getItem("token");
@@ -27,17 +37,7 @@ export default function Header() {
       setUser(null);
       setShowDropdown(false);
     }
-  }, [location]);
-
-  // Handle logout
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    setUser(null);
-    setShowDropdown(false);
-    navigate("/login", { replace: true });
-  }, [navigate]);
+  }, [location, handleLogout]);
 
   // Toggle dropdown
   const toggleDropdown = useCallback(() => {
@@ -66,7 +66,7 @@ export default function Header() {
   // Handle image error with local fallback
   const handleImageError = (e, iconName) => {
     console.warn(`Failed to load image: ${e.target.src} for ${iconName}`);
-    e.target.src = "/fallback.png"; // Local fallback image in /public
+    e.target.src = "/placeholder.svg";
     e.target.onerror = null; // Prevent infinite error loops
   };
 
@@ -246,7 +246,6 @@ export default function Header() {
           <select
             className="border border-gray-300 rounded-lg px-2 py-1 text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-200"
             aria-label="Select language"
-            onChange={(e) => console.log("Language changed to:", e.target.value)}
           >
             <option value="en">English</option>
             <option value="km">Khmer</option>

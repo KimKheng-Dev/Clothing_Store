@@ -64,7 +64,7 @@ export default function Checkout() {
               {cartItems.map((item, index) => (
                 <div key={index} className="flex items-center gap-4 border rounded p-4 shadow">
                   <img
-                    src={item.product.image_url || '/placeholder.jpg'}
+                    src={item.product.image_url || '/placeholder.svg'}
                     alt={item.product.product_name}
                     className="w-24 h-24 object-cover rounded"
                   />

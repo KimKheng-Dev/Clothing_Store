@@ -29,7 +29,6 @@ export default function AllProducts() {
         return res.json();
       })
       .then((data) => {
-        console.log("API Response:", data);
         setProducts(data);
         setFiltered(data);
         setLoading(false);
@@ -336,7 +335,7 @@ export default function AllProducts() {
                       >
                         <div className="w-full h-64 bg-gray-200 relative overflow-hidden">
                           <img
-                            src={product.image_url || "https://via.placeholder.com/150"}
+                            src={product.image_url || "/placeholder.svg"}
                             alt={product.product_name || "Product image"}
                             loading="lazy"
                             className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"

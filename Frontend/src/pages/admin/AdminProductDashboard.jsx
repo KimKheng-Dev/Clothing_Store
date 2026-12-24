@@ -23,7 +23,6 @@ export default function AdminProductDashboard() {
         throw new Error(data.message || "Failed to fetch products");
       }
       const data = await res.json();
-      console.log('API Response:', JSON.stringify(data, null, 2)); // Log for debugging
       setProducts(data);
     } catch (err) {
       console.error("Error fetching products:", err);

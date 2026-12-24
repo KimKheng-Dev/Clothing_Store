@@ -24,7 +24,7 @@ export default function ProductDetail() {
       })
       .then((data) => {
         setProduct(data);
-        setActiveImage(data.image_url || "https://via.placeholder.com/150");
+        setActiveImage(data.image_url || "/placeholder.svg");
         // Update recently viewed
         const viewed = JSON.parse(localStorage.getItem("recentlyViewed") || "[]");
         if (!viewed.some((item) => item.id === data.product_id)) {
@@ -144,7 +144,7 @@ export default function ProductDetail() {
           </div>
           <div className="flex gap-3 justify-center flex-wrap">
             <img
-              src={product.image_url || "https://via.placeholder.com/150"}
+              src={product.image_url || "/placeholder.svg"}
               alt={`${product.product_name || "Product"} thumbnail`}
               onClick={() => setActiveImage(product.image_url)}
               className={`w-16 h-16 object-cover border-2 rounded-lg cursor-pointer transition-all duration-200 ${

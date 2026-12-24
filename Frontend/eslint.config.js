@@ -24,6 +24,8 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // These hooks live next to the providers they belong to.
+      'react-refresh/only-export-components': ['error', { allowConstantExport: true, allowExportNames: ['useCart', 'useFavorite'] }],
     },
   },
 ])

@@ -10,7 +10,6 @@ export default function ProductGrid() {
     setIsLoading(true);
     setError(null);
     const viewed = JSON.parse(localStorage.getItem("recentlyViewed") || "[]").slice(0, 5);
-    console.log("Viewed Items:", viewed); // Debug
 
     if (viewed.length === 0) {
       setProducts([]);
@@ -26,7 +25,6 @@ export default function ProductGrid() {
         return res.json();
       })
       .then((data) => {
-        console.log("API Data:", data); // Debug
         const viewedProducts = data.filter((p) => viewedIds.includes(String(p.product_id)));
         // Preserve order from recentlyViewed
         const orderedProducts = viewedIds
@@ -93,7 +91,7 @@ export default function ProductGrid() {
               >
                 <div className="relative w-full h-48 md:h-56 bg-gray-200">
                   <img
-                    src={product.image_url || "https://via.placeholder.com/150"}
+                    src={product.image_url || "/placeholder.svg"}
                     alt={product.product_name || "Product image"}
                     loading="lazy"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

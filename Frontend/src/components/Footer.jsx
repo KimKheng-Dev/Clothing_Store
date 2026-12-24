@@ -4,13 +4,13 @@ export default function Footer() {
       name: "Telegram",
       url: "https://t.me/tatacollection", // Replace with actual URL
       icon: "/telegram.png",
-      fallback: "https://via.placeholder.com/24",
+      fallback: "/placeholder.svg",
     },
     {
       name: "Facebook",
       url: "https://facebook.com/tatacollection", // Replace with actual URL
       icon: "/facebook.png",
-      fallback: "https://via.placeholder.com/24",
+      fallback: "/placeholder.svg",
     },
   ];
 
@@ -49,7 +49,6 @@ export default function Footer() {
           <select
             className="bg-gray-800 border border-gray-600 text-white text-sm font-medium rounded-lg px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-200"
             aria-label="Select language"
-            onChange={(e) => console.log("Language changed to:", e.target.value)} // Placeholder for language switching
           >
             <option value="en">English</option>
             <option value="km">Khmer</option>

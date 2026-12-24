@@ -38,7 +38,7 @@ export default function Cart() {
                   className="flex items-center gap-4 border rounded p-4 shadow"
                 >
                   <img
-                    src={item.product?.image_url || "/placeholder.jpg"}
+                    src={item.product?.image_url || "/placeholder.svg"}
                     alt={item.product?.product_name || "Product"}
                     className="w-24 h-24 object-cover rounded"
                   />

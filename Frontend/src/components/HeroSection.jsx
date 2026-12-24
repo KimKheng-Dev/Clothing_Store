@@ -23,9 +23,6 @@ export default function HeroSection() {
       },
     },
     slideChanged: (slider) => setCurrentSlide(slider.track.details.rel),
-    created: () => {
-      console.log("Slider created");
-    },
   }, [
     // Auto-play plugin
     (slider) => {
@@ -64,7 +61,6 @@ export default function HeroSection() {
         return res.json();
       })
       .then((data) => {
-        console.log("API Data:", data); // Debug
         // Slice to 5 products for compatibility, assuming no limit query support
         const slicedData = data.slice(0, 5);
         const enhancedAds = slicedData.map((product, index) => ({
@@ -142,7 +138,7 @@ export default function HeroSection() {
                 >
                   <div className={`w-full h-48 sm:h-64 md:h-80 ${product.bg_color} overflow-hidden rounded-2xl shadow-lg transition-all duration-300 group-hover:shadow-xl`}>
                     <img
-                      src={product.image_url || "https://via.placeholder.com/1200x400"}
+                      src={product.image_url || "/placeholder.svg"}
                       alt={product.product_name || "Promotion image"}
                       loading="lazy"
                       className="w-full h-full object-cover opacity-80 transition-transform duration-500 group-hover:scale-105"
